@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data Quality Rules — View</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #0b1020;
+    --bg-1: #111733;
+    --bg-2: #161e3f;
+    --bg-3: #1d2750;
+    --border: #2a3566;
+    --border-strong: #3a4680;
+    --text-0: #e8ecff;
+    --text-1: #b8c0e0;
+    --text-2: #8892bf;
+    --text-3: #5f6a96;
+    --accent: #ff7a1a;       /* orange (your mocks) */
+    --accent-2: #ffa564;
+    --blue: #4f8bff;
+    --blue-2: #6ea6ff;
+    --cyan: #22d3ee;
+    --green: #22c55e;
+    --green-soft: rgba(34,197,94,0.15);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245,158,11,0.15);
+    --red: #ef4444;
+    --red-soft: rgba(239,68,68,0.15);
+    --shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(1200px 600px at 10% -10%, #18204a 0%, transparent 60%),
+                radial-gradient(800px 500px at 110% 10%, #1a2350 0%, transparent 60%),
+                var(--bg-0);
+    color: var(--text-0);
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: linear-gradient(180deg, #0d1430 0%, #0a112a 100%);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent) 0%, #ff4f8b 100%);
+    display:flex; align-items:center; justify-content:center; font-weight: 800; color:#0b1020;
+  }
+  .logo-text { font-weight: 700; letter-spacing: 0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text-2); }
+
+  .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-3); padding: 14px 8px 6px; }
+  .nav a {
+    display:flex; align-items:center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; color: var(--text-1); text-decoration: none; font-weight: 500;
+  }
+  .nav a:hover { background: var(--bg-2); color: var(--text-0); }
+  .nav a.active { background: rgba(255,122,26,0.12); color: var(--accent-2); }
+  .nav a.active::before {
+    content:''; width: 3px; height: 16px; background: var(--accent); border-radius: 2px; margin-right: 4px;
+  }
+  .dot { width:6px; height:6px; border-radius:50%; background: var(--text-3); }
+
+  /* Main */
+  .main { padding: 18px 26px 60px; min-width: 0; }
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between; gap: 16px;
+    padding-bottom: 12px;
+  }
+  .crumbs { color: var(--text-2); font-size: 13px; }
+  .crumbs a { color: var(--text-2); text-decoration: none; }
+  .crumbs .sep { margin: 0 6px; color: var(--text-3); }
+  .crumbs .current { color: var(--text-0); font-weight: 500; }
+
+  .topbar-actions { display:flex; gap: 10px; align-items:center; }
+  .search-box {
+    display:flex; align-items:center; gap: 8px; padding: 8px 12px;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px; min-width: 280px;
+    color: var(--text-2);
+  }
+  .search-box input { background: transparent; border: none; outline: none; color: var(--text-0); font-size: 13px; width: 100%; }
+  .avatar {
+    width: 32px; height:32px; border-radius:50%;
+    background: linear-gradient(135deg,#4f8bff,#22d3ee); display:flex; align-items:center; justify-content:center;
+    font-weight: 700; color: #0b1020; font-size: 12px;
+  }
+
+  /* Stepper */
+  .stepper {
+    display:flex; align-items:center; gap: 8px;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 18px;
+  }
+  .step { display:flex; align-items:center; gap: 10px; color: var(--text-2); font-weight: 500; }
+  .step .badge {
+    width: 26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text-1);
+  }
+  .step.done .badge { background: var(--green); border-color: var(--green); color: #052e16; }
+  .step.active .badge { background: var(--accent); border-color: var(--accent); color: #2a1100; }
+  .step.active { color: var(--text-0); }
+  .step.done { color: var(--text-1); }
+  .step-divider { flex: 1; height: 2px; background: linear-gradient(90deg, var(--border-strong), var(--border)); border-radius: 2px; }
+
+  /* Page header */
+  .page-header {
+    display:flex; align-items:flex-end; justify-content:space-between; gap: 20px; margin-bottom: 14px;
+  }
+  .page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
+  .page-sub { color: var(--text-2); font-size: 13px; margin-top: 4px; display:flex; gap: 14px; flex-wrap: wrap;}
+  .page-sub .pill {
+    background: var(--bg-2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; font-size: 12px;
+    color: var(--text-1);
+  }
+  .page-sub .urn { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-2); }
+
+  /* Tabs */
+  .tabs {
+    display:flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 14px; color: var(--text-2); font-weight: 500; cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .tab:hover { color: var(--text-0); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* KPI cards */
+  .kpis { display:grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .kpi .label { color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .kpi .ic {
+    width: 36px; height:36px; border-radius: 10px; display:flex; align-items:center; justify-content:center; font-size: 16px;
+  }
+  .kpi.total .ic { background: rgba(79,139,255,0.15); color: var(--blue-2); }
+  .kpi.active .ic { background: var(--green-soft); color: var(--green); }
+  .kpi.pending .ic { background: var(--amber-soft); color: var(--amber); }
+  .kpi.draft .ic { background: rgba(168,127,255,0.15); color: #c4a8ff; }
+  .kpi.failing .ic { background: var(--red-soft); color: var(--red); }
+
+  /* Toolbar */
+  .panel {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .panel-header {
+    display:flex; align-items:center; justify-content:space-between; gap: 14px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .panel-title { font-size: 15px; font-weight: 600; display:flex; align-items:center; gap: 10px; }
+  .ge-badge {
+    display:inline-flex; align-items:center; gap: 6px;
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(34,211,238,0.12); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3);
+    text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600;
+  }
+  .panel-actions { display:flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    display:inline-flex; align-items:center; gap: 8px;
+    padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 13px;
+    border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text-0);
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--bg-3); }
+  .btn.primary { background: var(--accent); color: #2a1100; border-color: transparent; }
+  .btn.primary:hover { background: var(--accent-2); }
+  .btn.ghost { background: transparent; }
+  .btn.success { background: var(--green); color: #052e16; border-color: transparent; }
+
+  .toolbar {
+    display:flex; align-items:center; gap: 10px; padding: 14px 18px;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .input, .select {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 12px; color: var(--text-0); font-size: 13px; outline: none;
+  }
+  .input { min-width: 280px; display: flex; align-items: center; gap: 8px; }
+  .input input { background: transparent; border: 0; outline: none; color: var(--text-0); width: 100%; font-size: 13px; }
+  .select { min-width: 140px; cursor: pointer; }
+  .schedule-chip {
+    margin-left: auto; display:flex; align-items:center; gap: 10px;
+    padding: 6px 12px; border-radius: 9px;
+    background: rgba(79,139,255,0.08); border: 1px solid rgba(79,139,255,0.3); color: var(--blue-2);
+    font-size: 12.5px; font-weight: 500;
+  }
+  .schedule-chip .dot-live { width: 8px; height:8px; border-radius:50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,0.2);}
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table.dq {
+    width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px;
+  }
+  table.dq thead th {
+    text-align: left; padding: 12px 14px; color: var(--text-2);
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.9px; font-weight: 600;
+    background: var(--bg-2); border-bottom: 1px solid var(--border); position: sticky; top: 0;
+  }
+  table.dq tbody tr { transition: background 0.15s ease; }
+  table.dq tbody tr:hover { background: rgba(255,255,255,0.02); }
+  table.dq td {
+    padding: 14px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  .rule-name { display:flex; align-items:center; gap: 10px; }
+  .rule-name .name { font-weight: 600; color: var(--text-0); }
+  .rule-name .desc { color: var(--text-2); font-size: 12px; margin-top: 2px; }
+  .ge-icon {
+    width: 28px; height: 28px; border-radius: 7px; display:flex; align-items:center; justify-content:center;
+    background: rgba(34,211,238,0.12); color: var(--cyan); flex-shrink: 0; font-size: 14px;
+  }
+  .ge-icon.col { background: rgba(255,122,26,0.12); color: var(--accent); }
+  .ge-icon.file { background: rgba(79,139,255,0.12); color: var(--blue-2); }
+
+  .level-pill {
+    display:inline-flex; padding: 3px 9px; font-size: 11px; border-radius: 6px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .level-pill.col { background: rgba(255,122,26,0.12); color: var(--accent-2); border: 1px solid rgba(255,122,26,0.3); }
+  .level-pill.file { background: rgba(79,139,255,0.12); color: var(--blue-2); border: 1px solid rgba(79,139,255,0.3); }
+  .level-pill.sql { background: rgba(168,127,255,0.12); color: #c4a8ff; border: 1px solid rgba(168,127,255,0.3); }
+
+  .col-name { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-1); }
+  .params { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-2); max-width: 220px; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .check {
+    width: 18px; height: 18px; border-radius: 5px; display:inline-flex; align-items:center; justify-content:center;
+    border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text-3); font-size: 11px;
+  }
+  .check.on { background: var(--green); border-color: var(--green); color: #052e16; }
+
+  .status {
+    display:inline-flex; align-items:center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  }
+  .status .pulse { width: 6px; height: 6px; border-radius:50%; }
+  .status.active { background: var(--green-soft); color: var(--green); }
+  .status.active .pulse { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+  .status.pending { background: var(--amber-soft); color: var(--amber); }
+  .status.pending .pulse { background: var(--amber); }
+  .status.draft { background: rgba(168,127,255,0.15); color: #c4a8ff; }
+  .status.draft .pulse { background: #c4a8ff; }
+  .status.failing { background: var(--red-soft); color: var(--red); }
+  .status.failing .pulse { background: var(--red); }
+
+  .actions { display:flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 7px; display:inline-flex; align-items:center; justify-content:center;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--bg-3); color: var(--text-0); }
+  .icon-btn.danger:hover { color: var(--red); border-color: rgba(239,68,68,0.4); }
+  .icon-btn.edit:hover { color: var(--accent); border-color: rgba(255,122,26,0.4); }
+
+  .panel-footer {
+    display:flex; align-items:center; justify-content:space-between; padding: 14px 18px;
+    border-top: 1px solid var(--border); background: linear-gradient(0deg, rgba(0,0,0,0.15), transparent);
+  }
+  .footer-meta { color: var(--text-2); font-size: 12.5px; }
+  .footer-actions { display:flex; gap: 10px; }
+
+  /* Last run mini-bars */
+  .mini-runs { display:flex; gap: 2px; align-items:flex-end; height: 18px; }
+  .mini-runs span { width: 4px; border-radius: 1px; background: var(--green); }
+  .mini-runs span.fail { background: var(--red); }
+  .mini-runs span.warn { background: var(--amber); }
+
+  /* SVG icon helper */
+  .ic-svg { width: 16px; height: 16px; stroke-width: 2; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== Conditional rules ===== */
+  .level-pill.cond {
+    background: rgba(244,114,182,0.12); color: #f9a8d4;
+    border: 1px solid rgba(244,114,182,0.35);
+  }
+  .funnel {
+    display:inline-flex; align-items:center; justify-content:center;
+    width: 18px; height: 18px; border-radius: 5px;
+    background: rgba(244,114,182,0.15); color: #f9a8d4; margin-left: 6px;
+  }
+  .expand-toggle {
+    width: 22px; height: 22px; border-radius: 6px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2);
+    cursor: pointer; transition: transform 0.15s ease;
+  }
+  .expand-toggle:hover { color: var(--text-0); }
+  .expand-toggle.open { transform: rotate(90deg); color: #f472b6; border-color: rgba(244,114,182,0.4); }
+
+  .cond-strip {
+    display:flex; align-items:center; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .cond-when {
+    font-size: 10px; font-weight: 700; color: #f472b6;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .cond-chip {
+    display:inline-flex; align-items:center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    padding: 2px 8px; border-radius: 6px;
+    background: rgba(244,114,182,0.07); color: #fbcfe8;
+    border: 1px solid rgba(244,114,182,0.25);
+  }
+  .cond-op {
+    font-size: 10px; font-weight: 700; color: var(--text-3);
+    letter-spacing: 0.8px; font-family: 'Inter', sans-serif;
+  }
+  .cond-more {
+    font-size: 11px; padding: 2px 8px; border-radius: 6px;
+    background: var(--bg-2); border: 1px dashed var(--border-strong);
+    color: var(--text-1); cursor: pointer; font-weight: 600;
+  }
+  .cond-more:hover { color: #f472b6; border-color: rgba(244,114,182,0.4); }
+
+  /* Expanded detail sub-row */
+  tr.detail-row td { padding: 0; background: rgba(244,114,182,0.025); border-bottom: 1px solid var(--border); }
+  .detail-card {
+    margin: 4px 18px 14px 56px;
+    padding: 16px 18px;
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-left: 3px solid #f472b6;
+    border-radius: 10px;
+  }
+  .detail-head {
+    display:flex; align-items:center; justify-content:space-between; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .detail-title { font-size: 12.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .detail-title strong { color: #f472b6; }
+
+  .where-sql {
+    background: #06091a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+    color: var(--text-1); line-height: 1.7; overflow-x: auto;
+  }
+  .where-sql .kw { color: #f472b6; font-weight: 700; }
+  .where-sql .col { color: var(--cyan); }
+  .where-sql .val { color: #a7f3d0; }
+  .where-sql .op  { color: var(--accent-2); }
+  .where-sql .paren { color: var(--text-3); }
+
+  .cond-builder { margin-top: 12px; }
+  .cond-builder-title { font-size: 11.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 8px; }
+  .cond-row {
+    display:grid; grid-template-columns: 56px 1.2fr 0.8fr 1fr 80px 30px; gap: 8px; align-items:center;
+    padding: 8px; border-radius: 8px; background: var(--bg-1); border: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+  .cond-row .joiner {
+    display:inline-flex; align-items:center; justify-content:center;
+    height: 26px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+    background: rgba(244,114,182,0.12); color: #f472b6; border: 1px solid rgba(244,114,182,0.3);
+  }
+  .cond-row .joiner.or { background: rgba(34,211,238,0.12); color: var(--cyan); border-color: rgba(34,211,238,0.3); }
+  .cond-row select, .cond-row input {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text-0); padding: 6px 8px; font-size: 12.5px; font-family: 'JetBrains Mono', monospace;
+    outline: none; width: 100%;
+  }
+  .cond-row .col-pick { color: var(--cyan); }
+  .cond-row .op-pick { color: var(--accent-2); }
+  .cond-row .val-pick { color: #a7f3d0; }
+  .cond-row .parser {
+    font-size: 10.5px; color: var(--text-3); text-align:center; font-weight: 600;
+  }
+  .cond-row .del {
+    width: 28px; height:28px; border-radius: 6px; display:inline-flex; align-items:center; justify-content:center;
+    background: transparent; border: 1px solid var(--border); color: var(--text-3); cursor: pointer;
+  }
+  .cond-row .del:hover { color: var(--red); border-color: rgba(239,68,68,0.4); }
+
+  .add-cond {
+    margin-top: 6px; padding: 7px 12px; border-radius: 7px;
+    background: transparent; border: 1px dashed rgba(244,114,182,0.4); color: #f472b6;
+    font-size: 12px; font-weight: 600; cursor: pointer; display:inline-flex; align-items:center; gap: 6px;
+  }
+  .add-cond:hover { background: rgba(244,114,182,0.08); }
+
+  .detail-meta { display:flex; gap: 20px; margin-top: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-2);}
+  .detail-meta strong { color: var(--text-1); }
+
+  /* ===== Row level, Expression, Threshold ===== */
+  .level-pill.row {
+    background: rgba(168,127,255,0.12); color: #c4a8ff;
+    border: 1px solid rgba(168,127,255,0.35);
+  }
+  .level-pill.expr {
+    background: rgba(34,211,238,0.12); color: var(--cyan);
+    border: 1px solid rgba(34,211,238,0.35);
+  }
+  .level-pill.threshold {
+    background: rgba(245,158,11,0.12); color: var(--amber);
+    border: 1px solid rgba(245,158,11,0.35);
+  }
+  .level-stack {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 140px;
+  }
+  .ge-icon.row { background: rgba(168,127,255,0.12); color: #c4a8ff; }
+  .ge-icon.expr { background: rgba(34,211,238,0.12); color: var(--cyan); font-style: italic; font-weight: 700; }
+  .ge-icon.threshold { background: rgba(245,158,11,0.12); color: var(--amber); }
+
+  /* Inline expression preview in params column */
+  .expr-inline {
+    display: inline-block; max-width: 280px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    padding: 3px 9px; border-radius: 6px;
+    background: rgba(34,211,238,0.06); color: #a5f3fc;
+    border: 1px solid rgba(34,211,238,0.25);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+
+  /* Threshold inline visual (in params cell) */
+  .threshold-inline {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    color: var(--text-1);
+  }
+  .threshold-bar {
+    position: relative; width: 90px; height: 5px; border-radius: 3px;
+    background: linear-gradient(90deg,
+      rgba(239,68,68,0.45) 0%,
+      rgba(245,158,11,0.45) 12%,
+      rgba(34,197,94,0.55) 22%,
+      rgba(34,197,94,0.55) 78%,
+      rgba(245,158,11,0.45) 88%,
+      rgba(239,68,68,0.45) 100%);
+  }
+  .threshold-bar .mark {
+    position: absolute; top: -3px; width: 2px; height: 11px;
+    background: var(--text-0); border-radius: 1px; transform: translateX(-50%);
+  }
+  .threshold-bar .mark::after {
+    content: ''; position: absolute; bottom: -5px; left: 50%;
+    transform: translateX(-50%);
+    width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
+    border: 1.5px solid var(--bg-1);
+  }
+  .threshold-bar .mark.warn::after { background: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.25); }
+
+  /* Expression block (for detail view) */
+  .expr-block {
+    background: #06091a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 13.5px;
+    color: var(--text-1); line-height: 1.85; margin-top: 6px; overflow-x: auto;
+  }
+  .expr-block .var { color: var(--cyan); }
+  .expr-block .op { color: var(--accent-2); font-weight: 700; padding: 0 1px; }
+  .expr-block .num { color: #a7f3d0; }
+  .expr-block .paren { color: var(--text-3); }
+  .expr-block .bool { color: #f472b6; font-weight: 700; padding: 0 6px; }
+
+  .expr-cols { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .col-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 5px;
+    background: rgba(34,211,238,0.08); color: var(--cyan);
+    border: 1px solid rgba(34,211,238,0.25);
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+  }
+
+  /* Threshold detail section */
+  .threshold-section { margin-top: 14px; }
+  .section-label {
+    font-size: 11.5px; color: var(--text-2); text-transform: uppercase;
+    letter-spacing: 1px; font-weight: 600; margin-bottom: 8px;
+  }
+  .threshold-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;
+  }
+  .threshold-field {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .threshold-field .l {
+    font-size: 10.5px; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .threshold-field .v {
+    font-family: 'JetBrains Mono', monospace; font-size: 15px;
+    color: var(--text-0); margin-top: 4px; font-weight: 600;
+  }
+  .threshold-field .v.ok { color: var(--green); }
+  .threshold-field .v.warn { color: var(--amber); }
+  .threshold-field .v.fail { color: var(--red); }
+
+  .threshold-visual {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 18px 18px 26px;
+  }
+  .threshold-track {
+    position: relative; height: 8px; border-radius: 4px; background: var(--bg-2);
+  }
+  .threshold-zone {
+    position: absolute; top: 0; bottom: 0; border-radius: 4px;
+    background: linear-gradient(90deg, rgba(34,197,94,0.3), rgba(34,197,94,0.55), rgba(34,197,94,0.3));
+    border: 1px solid rgba(34,197,94,0.5);
+  }
+  .threshold-zone::before, .threshold-zone::after {
+    content: ''; position: absolute; top: -4px; width: 2px; height: 16px; background: var(--green);
+  }
+  .threshold-zone::before { left: -1px; } .threshold-zone::after { right: -1px; }
+  .threshold-current {
+    position: absolute; width: 12px; height: 18px; top: -5px;
+    background: var(--text-0); border-radius: 3px; transform: translateX(-50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .threshold-current.warn { background: var(--amber); }
+  .threshold-labels {
+    display: flex; justify-content: space-between; margin-top: 14px;
+    font-size: 11px; color: var(--text-3); font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">D</div>
+      <div>
+        <div class="logo-text">DataDex</div>
+        <div class="logo-sub">Data Quality Platform</div>
+      </div>
+    </div>
+
+    <div class="nav-section">Workspace</div>
+    <nav class="nav">
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg> Home</a>
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Datasets</a>
+      <a href="#" class="active"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Data Quality</a>
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20l9-7-9-7-9 7 9 7z"/></svg> Contracts</a>
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Schedules</a>
+    </nav>
+
+    <div class="nav-section">Governance</div>
+    <nav class="nav">
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z"/></svg> Access</a>
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg> Audit Log</a>
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r="0.5"/></svg> Issues</a>
+    </nav>
+
+    <div class="nav-section">Account</div>
+    <nav class="nav">
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg> Profile</a>
+      <a href="#"><svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5"/></svg> Settings</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="crumbs">
+        <a href="#">Datasets</a><span class="sep">/</span>
+        <a href="#">File Service</a><span class="sep">/</span>
+        <span class="current">Index Definition</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <svg class="ic-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input placeholder="Search datasets, rules, columns…" />
+        </div>
+        <button class="icon-btn"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+        <div class="avatar">SH</div>
+      </div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step done"><div class="badge">✓</div> Overview</div>
+      <div class="step-divider"></div>
+      <div class="step done"><div class="badge">✓</div> Data Dictionary</div>
+      <div class="step-divider"></div>
+      <div class="step done"><div class="badge">✓</div> Data Distribution</div>
+      <div class="step-divider"></div>
+      <div class="step active"><div class="badge">4</div> Data Quality &amp; Activate</div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Index Definition · Data Quality Rules</div>
+        <div class="page-sub">
+          <span class="pill">File Service</span>
+          <span class="pill">28 Fields</span>
+          <span class="pill">Owner: Data Engineering Team</span>
+          <span class="urn">urn:doa:SEAL:86674:IndexDefinition</span>
+        </div>
+      </div>
+      <div style="display:flex; gap: 8px;">
+        <button class="btn ghost">
+          <svg class="ic-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Export YAML
+        </button>
+        <button class="btn">
+          <svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          View Run History
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab">Overview</div>
+      <div class="tab">S3 &amp; Iceberg Settings</div>
+      <div class="tab">Access Entitlement</div>
+      <div class="tab">Sample Query</div>
+      <div class="tab">Sample Data</div>
+      <div class="tab">Data Distribution Fields</div>
+      <div class="tab">Data Contract</div>
+      <div class="tab active">Data Quality</div>
+      <div class="tab">DQ Scheduler</div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <div class="kpi total">
+        <div><div class="label">Total Rules</div><div class="value">15</div></div>
+        <div class="ic">∑</div>
+      </div>
+      <div class="kpi active">
+        <div><div class="label">Active</div><div class="value">10</div></div>
+        <div class="ic">●</div>
+      </div>
+      <div class="kpi pending">
+        <div><div class="label">Pending / Warn</div><div class="value">3</div></div>
+        <div class="ic">◐</div>
+      </div>
+      <div class="kpi draft">
+        <div><div class="label">Draft</div><div class="value">1</div></div>
+        <div class="ic">✎</div>
+      </div>
+      <div class="kpi failing">
+        <div><div class="label">Failing (last run)</div><div class="value">1</div></div>
+        <div class="ic">!</div>
+      </div>
+    </div>
+
+    <!-- Rules Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          Data Quality Rules
+          <span class="ge-badge">
+            <svg class="ic-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+            Great Expectations
+          </span>
+        </div>
+        <div class="panel-actions">
+          <button class="btn ghost">
+            <svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+            Recommend Rules
+          </button>
+          <button class="btn">
+            <svg class="ic-svg" viewBox="0 0 24 24"><path d="M4 4h16v6H4z"/><path d="M4 14h16v6H4z"/><circle cx="8" cy="7" r="0.5"/><circle cx="8" cy="17" r="0.5"/></svg>
+            Run DQ Profiler
+          </button>
+          <button class="btn primary">
+            <svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Rule
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="input">
+          <svg class="ic-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input placeholder="Search rules by name, column, or expectation…" />
+        </div>
+        <select class="select">
+          <option>All Levels</option>
+          <option>File Level</option>
+          <option>Row Level</option>
+          <option>Column Level</option>
+          <option>SQL Based</option>
+          <option>— with Expression</option>
+          <option>— with Threshold</option>
+          <option>— Conditional only</option>
+        </select>
+        <select class="select">
+          <option>All Statuses</option>
+          <option>Active</option>
+          <option>Pending</option>
+          <option>Draft</option>
+          <option>Failing</option>
+        </select>
+        <select class="select">
+          <option>All Columns</option>
+          <option>index_cd</option>
+          <option>index_nm</option>
+          <option>valuation_frequency_cd</option>
+        </select>
+        <div class="schedule-chip">
+          <span class="dot-live"></span>
+          <strong>Schedule:</strong> Weekly · Monday · 06:00 UTC
+          <svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="dq">
+          <thead>
+            <tr>
+              <th style="width: 28px;"><input type="checkbox" /></th>
+              <th>Rule</th>
+              <th>Level</th>
+              <th>Column</th>
+              <th>Parameters</th>
+              <th style="text-align:center;">In Motion</th>
+              <th style="text-align:center;">At Rest</th>
+              <th>Last 10 Runs</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" checked /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">ExpectColumnValuesToBeUnique</div>
+                    <div class="desc">Each index code must be unique across rows</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill col">Column</span></td>
+              <td><span class="col-name">index_cd</span></td>
+              <td><span class="params">—</span></td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:14px"></span><span style="height:16px"></span><span style="height:12px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:17px"></span><span style="height:13px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" checked /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">ExpectColumnValuesToNotBeNull</div>
+                    <div class="desc">Index code is mandatory on every record</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill col">Column</span></td>
+              <td><span class="col-name">index_cd</span></td>
+              <td><span class="params">mostly: 1.0</span></td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:16px"></span><span style="height:14px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">ExpectColumnValuesToMatchRegex</div>
+                    <div class="desc">Index code follows the SEAL format</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill col">Column</span></td>
+              <td><span class="col-name">index_cd</span></td>
+              <td><span class="params">regex: ^[A-Z]{2,4}\d{4,8}$</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:18px"></span><span class="warn" style="height:10px"></span><span style="height:16px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:18px"></span><span class="warn" style="height:9px"></span><span style="height:18px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">ExpectColumnValuesToBeInSet</div>
+                    <div class="desc">Valuation frequency limited to known codes</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill col">Column</span></td>
+              <td><span class="col-name">valuation_frequency_cd</span></td>
+              <td><span class="params">value_set: ['D','W','M','Q','A']</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:18px"></span><span style="height:16px"></span><span style="height:14px"></span><span style="height:18px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:18px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td>
+                <button class="expand-toggle open" title="Collapse conditions">
+                  <svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">
+                      ExpectColumnMedianToBeBetween
+                      <span class="funnel" title="Conditional expectation">
+                        <svg class="ic-svg" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M3 5h18l-7 9v6l-4-2v-4z"/></svg>
+                      </span>
+                    </div>
+                    <div class="desc">Median spread within acceptable range — APAC equity swaps only</div>
+                    <div class="cond-strip">
+                      <span class="cond-when">WHEN</span>
+                      <span class="cond-chip">region = 'APAC'</span>
+                      <span class="cond-op">AND</span>
+                      <span class="cond-chip">product_type = 'SWAP'</span>
+                      <span class="cond-op">AND</span>
+                      <span class="cond-more">+2 more</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="level-pill col">Column</span>
+                <span class="level-pill cond" style="margin-left:4px;">Conditional</span>
+              </td>
+              <td><span class="col-name">spread_bps</span></td>
+              <td><span class="params">min: 5, max: 75</span></td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:16px"></span><span style="height:14px"></span><span class="fail" style="height:6px"></span><span style="height:18px"></span><span style="height:17px"></span><span style="height:15px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span><span class="fail" style="height:7px"></span></div></td>
+              <td><span class="status failing"><span class="pulse"></span> Failing</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <!-- Expanded conditional detail row -->
+            <tr class="detail-row">
+              <td colspan="10">
+                <div class="detail-card">
+                  <div class="detail-head">
+                    <div class="detail-title"><strong>Row condition</strong> · applied before evaluating expectation</div>
+                    <div style="display:flex; gap:8px;">
+                      <span class="ge-badge">condition_parser: pandas</span>
+                      <button class="btn ghost" style="padding:5px 10px; font-size:12px;">
+                        <svg class="ic-svg" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/></svg>
+                        Open in builder
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="where-sql">
+                    <span class="kw">WHEN</span> <span class="paren">(</span><span class="col">region</span> <span class="op">=</span> <span class="val">'APAC'</span><span class="paren">)</span> <span class="kw">AND</span> <span class="paren">(</span><span class="col">product_type</span> <span class="op">=</span> <span class="val">'SWAP'</span><span class="paren">)</span> <span class="kw">AND</span> <span class="paren">(</span><span class="col">asset_class</span> <span class="op">IN</span> <span class="val">('Equity', 'EquityIndex')</span><span class="paren">)</span> <span class="kw">AND</span> <span class="paren">(</span><span class="col">trade_status</span> <span class="op">!=</span> <span class="val">'CANCELLED'</span><span class="paren">)</span>
+                  </div>
+
+                  <div class="cond-builder">
+                    <div class="cond-builder-title">Condition builder · 4 clauses</div>
+
+                    <div class="cond-row">
+                      <span class="joiner">WHERE</span>
+                      <select class="col-pick"><option>region</option></select>
+                      <select class="op-pick"><option>=</option></select>
+                      <input class="val-pick" value="'APAC'" />
+                      <span class="parser">string</span>
+                      <button class="del" title="Remove"><svg class="ic-svg" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+
+                    <div class="cond-row">
+                      <span class="joiner">AND</span>
+                      <select class="col-pick"><option>product_type</option></select>
+                      <select class="op-pick"><option>=</option></select>
+                      <input class="val-pick" value="'SWAP'" />
+                      <span class="parser">string</span>
+                      <button class="del"><svg class="ic-svg" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+
+                    <div class="cond-row">
+                      <span class="joiner">AND</span>
+                      <select class="col-pick"><option>asset_class</option></select>
+                      <select class="op-pick"><option>IN</option></select>
+                      <input class="val-pick" value="('Equity','EquityIndex')" />
+                      <span class="parser">list</span>
+                      <button class="del"><svg class="ic-svg" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+
+                    <div class="cond-row">
+                      <span class="joiner">AND</span>
+                      <select class="col-pick"><option>trade_status</option></select>
+                      <select class="op-pick"><option>!=</option></select>
+                      <input class="val-pick" value="'CANCELLED'" />
+                      <span class="parser">string</span>
+                      <button class="del"><svg class="ic-svg" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+
+                    <button class="add-cond">
+                      <svg class="ic-svg" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M12 5v14M5 12h14"/></svg>
+                      Add condition
+                    </button>
+                  </div>
+
+                  <div class="detail-meta">
+                    <span>Rows matched (last run): <strong>1,284,560</strong> of 4,201,113 (30.6%)</span>
+                    <span>Failed within filtered set: <strong style="color: var(--red);">12,408 rows</strong></span>
+                    <span>Last evaluated: <strong>2026-05-15 06:00 UTC</strong></span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Second conditional rule, collapsed -->
+            <tr>
+              <td>
+                <button class="expand-toggle" title="Expand conditions">
+                  <svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">
+                      ExpectColumnValuesToNotBeNull
+                      <span class="funnel" title="Conditional expectation">
+                        <svg class="ic-svg" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M3 5h18l-7 9v6l-4-2v-4z"/></svg>
+                      </span>
+                    </div>
+                    <div class="desc">Credit rating required when notional &gt; 10M and counterparty is unrated</div>
+                    <div class="cond-strip">
+                      <span class="cond-when">WHEN</span>
+                      <span class="cond-chip">notional_amount &gt; 10000000</span>
+                      <span class="cond-op">AND</span>
+                      <span class="cond-chip">cp_rating IS NULL</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="level-pill col">Column</span>
+                <span class="level-pill cond" style="margin-left:4px;">Conditional</span>
+              </td>
+              <td><span class="col-name">internal_rating</span></td>
+              <td><span class="params">mostly: 1.0</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span><span style="height:17px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon file">▤</div>
+                  <div>
+                    <div class="name">ExpectTableRowCountToBeBetween</div>
+                    <div class="desc">Dataset must have at least one record</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill file">File</span></td>
+              <td><span class="col-name">—</span></td>
+              <td><span class="params">min_value: 1, max_value: 5000000</span></td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:18px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon">⚡</div>
+                  <div>
+                    <div class="name">CustomSQL · Account Validity Check</div>
+                    <div class="desc">Joins against reference table for legal entities</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill sql">SQL</span></td>
+              <td><span class="col-name">account_id</span></td>
+              <td><span class="params">SELECT X, Y, Z FROM …</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td><div class="mini-runs"><span style="height:18px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:18px"></span><span style="height:17px"></span></div></td>
+              <td><span class="status pending"><span class="pulse"></span> Pending</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">ExpectColumnValueLengthsToBeBetween</div>
+                    <div class="desc">Index name length between 3 and 80</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="level-pill col">Column</span></td>
+              <td><span class="col-name">index_nm</span></td>
+              <td><span class="params">min_value: 3, max_value: 80</span></td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:16px"></span><span style="height:18px"></span><span style="height:14px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:18px"></span><span style="height:17px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status draft"><span class="pulse"></span> Draft</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <!-- ============================================================ -->
+            <!-- File-level Threshold rule (collapsed, visual range)          -->
+            <!-- ============================================================ -->
+            <tr>
+              <td><input type="checkbox" checked /></td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon threshold">⊟</div>
+                  <div>
+                    <div class="name">FileSizeWithinBounds</div>
+                    <div class="desc">Daily extract file size must stay within operational bounds</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="level-stack">
+                  <span class="level-pill file">File</span>
+                  <span class="level-pill threshold">Threshold</span>
+                </div>
+              </td>
+              <td><span class="col-name">—</span></td>
+              <td>
+                <div class="threshold-inline">
+                  <span>1 MB</span>
+                  <div class="threshold-bar"><div class="mark" style="left:23%"></div></div>
+                  <span>50 MB</span>
+                  <span style="color:var(--green); font-weight:600;">12.4 MB</span>
+                </div>
+              </td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:14px"></span><span style="height:16px"></span><span style="height:15px"></span><span style="height:17px"></span><span style="height:16px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:17px"></span><span style="height:15px"></span><span style="height:16px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <!-- ============================================================ -->
+            <!-- Row-level ExpressionEval with Conditions (EXPANDED detail)   -->
+            <!-- ============================================================ -->
+            <tr>
+              <td>
+                <button class="expand-toggle open" title="Collapse">
+                  <svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon expr">ƒ</div>
+                  <div>
+                    <div class="name">
+                      ExpressionEval · Position Reconciliation
+                      <span class="funnel" title="Conditional expectation">
+                        <svg class="ic-svg" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M3 5h18l-7 9v6l-4-2v-4z"/></svg>
+                      </span>
+                    </div>
+                    <div class="desc">Position quantity must reconcile against book entries (per row)</div>
+                    <div class="cond-strip">
+                      <span class="cond-when">WHEN</span>
+                      <span class="cond-chip">asset_class = 'Derivative'</span>
+                      <span class="cond-op">AND</span>
+                      <span class="cond-chip">trade_status = 'OPEN'</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="level-stack">
+                  <span class="level-pill row">Row</span>
+                  <span class="level-pill expr">Expression</span>
+                  <span class="level-pill cond">Conditional</span>
+                </div>
+              </td>
+              <td><span class="col-name">qty, book_qty, offset_qty</span></td>
+              <td><span class="expr-inline">(col_a == col_b + col_c) || (col_a == col_b - col_a)</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:17px"></span><span style="height:18px"></span><span style="height:16px"></span><span style="height:18px"></span><span style="height:15px"></span><span style="height:17px"></span><span style="height:18px"></span><span class="warn" style="height:10px"></span><span style="height:18px"></span><span style="height:18px"></span></div></td>
+              <td><span class="status active"><span class="pulse"></span> Active</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+            <tr class="detail-row">
+              <td colspan="10">
+                <div class="detail-card" style="border-left-color: var(--cyan);">
+
+                  <!-- SECTION 1: EXPRESSION -->
+                  <div class="detail-head">
+                    <div class="detail-title" style="color: var(--cyan);"><strong style="color: var(--cyan);">Row expression</strong> · evaluated per row, must return TRUE</div>
+                    <div style="display:flex; gap:8px;">
+                      <span class="ge-badge">expression_engine: pandas-eval</span>
+                      <button class="btn ghost" style="padding:5px 10px; font-size:12px;">
+                        <svg class="ic-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+                        Validate syntax
+                      </button>
+                      <button class="btn ghost" style="padding:5px 10px; font-size:12px;">
+                        <svg class="ic-svg" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/></svg>
+                        Test on sample
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="expr-block">
+<span class="paren">(</span> <span class="var">qty</span> <span class="op">==</span> <span class="var">book_qty</span> <span class="op">+</span> <span class="var">offset_qty</span> <span class="paren">)</span> <span class="bool">||</span> <span class="paren">(</span> <span class="var">qty</span> <span class="op">==</span> <span class="var">book_qty</span> <span class="op">-</span> <span class="var">offset_qty</span> <span class="paren">)</span>
+                  </div>
+
+                  <div style="margin-top: 10px;">
+                    <div class="section-label" style="margin-bottom: 6px;">Referenced columns (3)</div>
+                    <div class="expr-cols">
+                      <span class="col-chip">qty <span style="opacity:0.6;">· decimal(18,4)</span></span>
+                      <span class="col-chip">book_qty <span style="opacity:0.6;">· decimal(18,4)</span></span>
+                      <span class="col-chip">offset_qty <span style="opacity:0.6;">· decimal(18,4)</span></span>
+                    </div>
+                  </div>
+
+                  <!-- SECTION 2: CONDITIONS -->
+                  <div class="cond-builder" style="margin-top: 20px;">
+                    <div class="section-label" style="color: #f472b6;">Row condition · 2 clauses (only evaluate matching rows)</div>
+
+                    <div class="cond-row">
+                      <span class="joiner">WHERE</span>
+                      <select class="col-pick"><option>asset_class</option></select>
+                      <select class="op-pick"><option>=</option></select>
+                      <input class="val-pick" value="'Derivative'" />
+                      <span class="parser">string</span>
+                      <button class="del"><svg class="ic-svg" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+                    <div class="cond-row">
+                      <span class="joiner">AND</span>
+                      <select class="col-pick"><option>trade_status</option></select>
+                      <select class="op-pick"><option>=</option></select>
+                      <input class="val-pick" value="'OPEN'" />
+                      <span class="parser">string</span>
+                      <button class="del"><svg class="ic-svg" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    </div>
+                    <button class="add-cond">
+                      <svg class="ic-svg" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M12 5v14M5 12h14"/></svg>
+                      Add condition
+                    </button>
+                  </div>
+
+                  <!-- SECTION 3: STATS -->
+                  <div class="detail-meta">
+                    <span>Rows matched: <strong>842,113</strong> of 4.2M (20%)</span>
+                    <span>Expression TRUE: <strong style="color: var(--green);">841,724 (99.95%)</strong></span>
+                    <span>Failed rows: <strong style="color: var(--amber);">389</strong></span>
+                    <span>Last eval: <strong>2026-05-15 06:00 UTC</strong></span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- ============================================================ -->
+            <!-- Combined: Column + Conditions + Threshold (collapsed)        -->
+            <!-- ============================================================ -->
+            <tr>
+              <td>
+                <button class="expand-toggle" title="Expand">
+                  <svg class="ic-svg" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </td>
+              <td>
+                <div class="rule-name">
+                  <div class="ge-icon col">✓</div>
+                  <div>
+                    <div class="name">
+                      ExpectColumnMeanToBeBetween
+                      <span class="funnel" title="Conditional expectation">
+                        <svg class="ic-svg" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M3 5h18l-7 9v6l-4-2v-4z"/></svg>
+                      </span>
+                    </div>
+                    <div class="desc">Average notional within bounds for active EMEA trades</div>
+                    <div class="cond-strip">
+                      <span class="cond-when">WHEN</span>
+                      <span class="cond-chip">region = 'EMEA'</span>
+                      <span class="cond-op">AND</span>
+                      <span class="cond-chip">status = 'ACTIVE'</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="level-stack">
+                  <span class="level-pill col">Column</span>
+                  <span class="level-pill cond">Conditional</span>
+                  <span class="level-pill threshold">Threshold</span>
+                </div>
+              </td>
+              <td><span class="col-name">notional_amount</span></td>
+              <td>
+                <div class="threshold-inline">
+                  <span>5M</span>
+                  <div class="threshold-bar"><div class="mark warn" style="left:78%"></div></div>
+                  <span>500M</span>
+                  <span style="color: var(--amber); font-weight: 600;">389M</span>
+                </div>
+              </td>
+              <td style="text-align:center;"><span class="check">—</span></td>
+              <td style="text-align:center;"><span class="check on">✓</span></td>
+              <td><div class="mini-runs"><span style="height:14px"></span><span style="height:16px"></span><span style="height:18px"></span><span class="warn" style="height:10px"></span><span style="height:17px"></span><span class="warn" style="height:9px"></span><span style="height:16px"></span><span style="height:18px"></span><span class="warn" style="height:10px"></span><span class="warn" style="height:8px"></span></div></td>
+              <td><span class="status pending"><span class="pulse"></span> Warning</span></td>
+              <td><div class="actions"><button class="icon-btn edit"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn danger"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-footer">
+        <div class="footer-meta">Showing <strong>8</strong> of <strong>12</strong> rules · Last profile run: <strong>2026-05-15 06:00 UTC</strong></div>
+        <div class="footer-actions">
+          <button class="btn ghost">
+            <svg class="ic-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Download DQ File
+          </button>
+          <button class="btn success">
+            <svg class="ic-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+            Publish Rules &amp; Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
